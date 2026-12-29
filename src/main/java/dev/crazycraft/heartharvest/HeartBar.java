@@ -54,7 +54,8 @@ final class HeartBar {
         for (int heart = 0; heart < slots; heart++) {
             int at = x + heart * STEP, top = y + (shaking == null ? 0 : shaking.nextInt(2)) - (heart == bouncing ? 2 : 0);
             sprite(graphics, slot, at, top);
-            if (row > 1) heart(graphics, row - 1, null, false, hardcore, at, top);
+            // Only where it can be seen: some of Minecraft's hearts are a pixel smaller than others.
+            if (row > 1 && left < heart * 2 + 2) heart(graphics, row - 1, null, false, hardcore, at, top);
             if (left > heart * 2) heart(graphics, row, illness, left == heart * 2 + 1, hardcore, at, top);
         }
         for (int heart = 0; heart * 2 < gold; heart++) {
