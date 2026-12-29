@@ -3,6 +3,9 @@ package dev.crazycraft.heartharvest.test;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -62,6 +65,7 @@ public final class HeartBarTest {
         switch (ticks / STEP) {
             case 1 -> {
                 pictures(client);
+                colours(client);
                 server(client, player -> {
                     run(player, "time set noon");
                     run(player, "gamerule minecraft:spawn_mobs false");
@@ -101,15 +105,27 @@ public final class HeartBarTest {
             case 18 -> photo(client, "9-wither");
             case 19 -> server(client, player -> {
                 run(player, "effect clear @p");
+                run(player, "effect give @p minecraft:poison 60 0");
+                player.setHealth(47);
+            });
+            case 20 -> photo(client, "10-poison");
+            case 21 -> server(client, player -> {
+                run(player, "effect clear @p");
+                player.setTicksFrozen(1000);
+                player.setHealth(47);
+            });
+            case 22 -> photo(client, "11-frozen");
+            case 23 -> server(client, player -> {
+                player.setTicksFrozen(0);
                 player.setHealth(45);
             });
-            case 20 -> {
+            case 24 -> {
                 shows(client, null, 45, 50);
                 ticks = 0;
                 reopened = true;
                 client.disconnectWithSavingScreen();
             }
-            case 35 -> shows(client, "10-after-reopening-the-world", 45, 50);
+            case 35 -> shows(client, "12-after-reopening-the-world", 45, 50);
             // One of each colour, and the first of them again.
             case 36 -> server(client, player -> { for (int i = 0; i < 38; i++) HarvestTests.slay(player, EntityTypes.COW, 800); });
             case 37, 39, 41, 43, 45, 47, 49 -> {
@@ -154,6 +170,45 @@ public final class HeartBarTest {
             }
         }
     }
+
+    /** A row must not look like an illness. Two colours are easy to tell apart from a distance of about 40 on. */
+    private static void colours(Minecraft client) {
+        for (var illness : new String[]{"withered", "poisoned", "frozen", "absorbing"}) {
+            int its = colour(client, Identifier.withDefaultNamespace("hud/heart/" + illness + "_full"));
+            for (int row = 1; row <= 9; row++) {
+                int mine = colour(client, row == 1 ? Identifier.withDefaultNamespace("hud/heart/full") : Identifier.fromNamespaceAndPath("heart_harvest", "hud/heart/full_" + (row - 1)));
+                double[] one = lab(its), other = lab(mine);
+                double distance = Math.sqrt(Math.pow(one[0] - other[0], 2) + Math.pow(one[1] - other[1], 2) + Math.pow(one[2] - other[2], 2));
+                System.out.printf("Heart colours: row %d %06X is %.0f from %s %06X%n", row, mine & 0xFFFFFF, distance, illness, its & 0xFFFFFF);
+                if (distance < 40 && (illness.equals("withered") || illness.equals("poisoned")))
+                    throw new IllegalStateException("Row " + row + " looks " + illness);
+            }
+        }
+    }
+
+    /** The colour that covers most of the heart. */
+    private static int colour(Minecraft client, Identifier heart) {
+        var image = client.getAtlasManager().getAtlasOrThrow(AtlasIds.GUI).getSprite(heart).contents().getOriginalImage();
+        var count = new HashMap<Integer, Integer>();
+        for (int y = 0; y < image.getHeight(); y++)
+            for (int x = 0; x < image.getWidth(); x++) if (image.getPixel(x, y) >>> 24 == 255) count.merge(image.getPixel(x, y), 1, Integer::sum);
+        return Collections.max(count.entrySet(), Map.Entry.comparingByValue()).getKey();
+    }
+
+    /** CIELAB, in which distances are close to how different colours look. */
+    private static double[] lab(int colour) {
+        var light = new double[3];
+        for (int i = 0; i < 3; i++) {
+            double part = (colour >> 16 - 8 * i & 255) / 255.0;
+            light[i] = part > 0.04045 ? Math.pow((part + 0.055) / 1.055, 2.4) : part / 12.92;
+        }
+        double x = curve((0.4124 * light[0] + 0.3576 * light[1] + 0.1805 * light[2]) / 0.9505);
+        double y = curve(0.2126 * light[0] + 0.7152 * light[1] + 0.0722 * light[2]);
+        double z = curve((0.0193 * light[0] + 0.1192 * light[1] + 0.9505 * light[2]) / 1.089);
+        return new double[]{116 * y - 16, 500 * (x - y), 200 * (y - z)};
+    }
+
+    private static double curve(double part) { return part > 0.008856 ? Math.cbrt(part) : 7.787 * part + 16 / 116.0; }
 
     private static void exists(Minecraft client, Identifier heart) {
         var sprite = client.getAtlasManager().getAtlasOrThrow(AtlasIds.GUI).getSprite(heart);
