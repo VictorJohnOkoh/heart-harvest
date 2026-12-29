@@ -19,7 +19,7 @@ A mob gives half a heart for every 100 hearts it had, and progress carries over 
 
 ## The health bar
 
-The bar is always one row of ten hearts tall. The number to its left is the row you are on. Each row is the normal Minecraft heart in its own colour: red, orange, green, turquoise, blue, purple, pink, white, grey, then red again. None of them is close to the black of wither or the yellow-green of poison.
+The bar is always one row of ten hearts tall. The number to its left is the row you are on. Each row is the normal Minecraft heart in its own colour: red, orange, green, turquoise, blue, purple, pink, white, grey, then red again. None of them is close to the black of wither or the olive of poison.
 
 Lose hearts and the colour of the row beneath shows through. Lose all ten and the number goes down by one. Healing does the same in reverse.
 

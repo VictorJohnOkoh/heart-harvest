@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.RegisterSpriteSourcesEvent;
 final class ColouredHearts implements SpriteSource {
     /**
      * Red, orange, green, turquoise, blue, purple, pink, white and grey, from the first row up and then over again. The first is Minecraft's
-     * red. Black, yellow-green and gold must stay out, because wither, poison and absorption have them.
+     * red. Black, olive and gold must stay out, because wither, poison and absorption have them.
      */
     private static final int[] COLOURS = {0xFFFF1313, 0xFFFF8C1A, 0xFF2ECC40, 0xFF25D9D0, 0xFF3D7DFF, 0xFF9A4DFF, 0xFFFF6AD5, 0xFFEEEEEE, 0xFF8E8E8E};
     private static final MapCodec<ColouredHearts> CODEC = MapCodec.unit(new ColouredHearts());
