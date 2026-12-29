@@ -77,3 +77,25 @@ jobs:
           git add health-bar.png
           git commit -q -m "Pictures of ${GITHUB_SHA::7}"
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pictures
+
+  # Push a tag such as v0.1.2 to publish that version, with its part of CHANGELOG.md as the notes.
+  release:
+    needs: build
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: heart-harvest
+          path: jar
+      - name: Publish the release
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## $version" '$0 == heading {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md says nothing about $version"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" "jar/heart_harvest-$version.jar" --verify-tag --title "Heart Harvest $version" --notes-file notes.md

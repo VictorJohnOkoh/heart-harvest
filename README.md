@@ -2,6 +2,8 @@
 
 A small NeoForge mod for Minecraft 26.3, made to sit next to OreSpawn Revival. Every mob you kill earns you a share of its hearts for good.
 
+Download it from the [latest release](https://github.com/VictorJohnOkoh/heart-harvest/releases/latest) and put the `.jar` in your `mods` folder. In multiplayer, the server and every player need it.
+
 ## Earning hearts
 
 A mob gives half a heart for every 100 hearts it had, and progress carries over between kills.
@@ -31,10 +33,12 @@ Poison, wither and freezing recolour the row that they are eating into, and gold
 
 ## Building
 
-Needs Java 25. `./gradlew build` puts the mod in `build/libs`. It must be installed on both the server and the client.
+Needs Java 25. `./gradlew build` puts the mod in `build/libs`.
 
 - `./gradlew runClient` starts the game with the mod.
 - `./gradlew runGameTestServer` checks the rules for earning hearts.
 - `./gradlew runClientTest` photographs the health bar in every state, into `build/clientTest/screenshots`.
 
 The numbers are at the top of [`Hearts.java`](src/main/java/dev/crazycraft/heartharvest/Hearts.java), the colours at the top of [`ColouredHearts.java`](src/main/java/dev/crazycraft/heartharvest/ColouredHearts.java).
+
+To release a version, set `mod_version` in `gradle.properties`, describe it in `CHANGELOG.md`, and push a tag such as `v0.1.2`.
