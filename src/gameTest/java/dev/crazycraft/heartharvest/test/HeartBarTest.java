@@ -7,7 +7,10 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.AtlasIds;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.GameType;
@@ -57,12 +60,15 @@ public final class HeartBarTest {
         if (client.player == null || client.level == null || client.getSingleplayerServer() == null || client.gui.screen() != null) return;
         if (++ticks % STEP != 0) return;
         switch (ticks / STEP) {
-            case 1 -> server(client, player -> {
-                run(player, "time set noon");
-                run(player, "gamerule minecraft:spawn_mobs false");
-                run(player, "gamerule minecraft:natural_health_regeneration false");
-                run(player, "tp @p 0.5 -60 0.5 0 20");
-            });
+            case 1 -> {
+                pictures(client);
+                server(client, player -> {
+                    run(player, "time set noon");
+                    run(player, "gamerule minecraft:spawn_mobs false");
+                    run(player, "gamerule minecraft:natural_health_regeneration false");
+                    run(player, "tp @p 0.5 -60 0.5 0 20");
+                });
+            }
             case 2 -> shows(client, "1-ten-hearts", 20, 20);
             case 3 -> server(client, player -> { for (int i = 0; i < 10; i++) HarvestTests.slay(player, EntityTypes.ZOMBIE, 0); });
             case 4 -> shows(client, "2-ten-zombies-later", 21, 21);
@@ -132,6 +138,26 @@ public final class HeartBarTest {
         if (client.player.getHealth() != health || client.player.getMaxHealth() != most)
             throw new IllegalStateException("The client must show " + health + " of " + most + " health for " + picture);
         if (picture != null) photo(client, picture);
+    }
+
+    /** Every heart that the bar can ask for, also those of hardcore worlds and illnesses that this test never sees. */
+    private static void pictures(Minecraft client) {
+        for (var hardcore : new String[]{"", "hardcore_"}) {
+            var slot = "hud/heart/container" + (hardcore.isEmpty() ? "" : "_hardcore");
+            exists(client, Identifier.withDefaultNamespace(slot));
+            exists(client, Identifier.withDefaultNamespace(slot + "_blinking"));
+            for (var size : new String[]{"full", "half"}) {
+                for (var kind : new String[]{"", "poisoned_", "withered_", "frozen_", "absorbing_"})
+                    exists(client, Identifier.withDefaultNamespace("hud/heart/" + kind + hardcore + size));
+                for (int colour = 1; colour <= 8; colour++)
+                    exists(client, Identifier.fromNamespaceAndPath("heart_harvest", "hud/heart/" + hardcore + size + "_" + colour));
+            }
+        }
+    }
+
+    private static void exists(Minecraft client, Identifier heart) {
+        var sprite = client.getAtlasManager().getAtlasOrThrow(AtlasIds.GUI).getSprite(heart);
+        if (sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation())) throw new IllegalStateException("There is no picture " + heart);
     }
 
     private static void photo(Minecraft client, String name) {

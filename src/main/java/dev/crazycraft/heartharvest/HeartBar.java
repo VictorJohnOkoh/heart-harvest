@@ -20,8 +20,6 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  */
 @EventBusSubscriber(modid = HeartHarvest.MOD_ID, value = Dist.CLIENT)
 final class HeartBar {
-    /** From the first row up, then over again. Gold is left out, because absorption has it. */
-    private static final int[] COLOURS = {0xFFFF3B30, 0xFFFF8C1A, 0xFFB6F02C, 0xFF2ECC40, 0xFF25D9D0, 0xFF3D7DFF, 0xFF9A4DFF, 0xFFFF6AD5, 0xFFF4F4F4};
     private static final int HEARTS = Hearts.ROW / 2, STEP = 8, SIZE = 9, LINE = 10;
 
     private HeartBar() {}
@@ -64,27 +62,18 @@ final class HeartBar {
             sprite(graphics, vanilla("absorbing_" + (hardcore ? "hardcore_" : "") + (gold == heart * 2 + 1 ? "half" : "full")), at, top);
         }
         var number = String.valueOf(row);
-        graphics.text(game.font, number, x - 3 - game.font.width(number), y + 1, colour(row), true);
+        graphics.text(game.font, number, x - 3 - game.font.width(number), y + 1, ColouredHearts.colour(row), true);
     }
 
-    /** Red hearts and illnesses are Minecraft's own pictures, so they follow the player's resource pack. */
+    /** An illness has its own hearts, whatever the row. */
     private static void heart(GuiGraphicsExtractor graphics, int row, String illness, boolean half, boolean hardcore, int x, int y) {
-        var size = half ? "half" : "full";
-        if (illness != null || colour(row) == COLOURS[0]) {
-            sprite(graphics, vanilla((illness == null ? "" : illness) + (hardcore ? "hardcore_" : "") + size), x, y);
-            return;
-        }
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, own(size), x, y, SIZE, SIZE, colour(row));
-        sprite(graphics, own("shine"), x, y);
+        var name = (hardcore ? "hardcore_" : "") + (half ? "half" : "full");
+        sprite(graphics, illness == null ? ColouredHearts.sprite(row, name) : vanilla(illness + name), x, y);
     }
-
-    private static int colour(int row) { return COLOURS[(row - 1) % COLOURS.length]; }
 
     private static void sprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y) {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, SIZE, SIZE);
     }
 
     private static Identifier vanilla(String name) { return Identifier.withDefaultNamespace("hud/heart/" + name); }
-
-    private static Identifier own(String name) { return Identifier.fromNamespaceAndPath(HeartHarvest.MOD_ID, "heart/" + name); }
 }

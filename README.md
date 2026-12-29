@@ -19,11 +19,13 @@ A mob gives half a heart for every 100 hearts it had, and progress carries over 
 
 ## The health bar
 
-The bar is always one row of ten hearts tall. The number to its left is the row you are on, and each row has its own colour: red, orange, lime, green, turquoise, blue, purple, pink, white, then red again.
+The bar is always one row of ten hearts tall. The number to its left is the row you are on. Each row is the normal Minecraft heart in its own colour: red, orange, lime, green, turquoise, blue, purple, pink, white, then red again.
 
 Lose hearts and the colour of the row beneath shows through. Lose all ten and the number goes down by one. Healing does the same in reverse.
 
 ![The health bar in every state](https://raw.githubusercontent.com/VictorJohnOkoh/heart-harvest/pictures/health-bar.png)
+
+The hearts are recoloured from whatever resource pack you use, hardcore hearts included.
 
 Poison, wither and freezing recolour the row that they are eating into, and golden absorption hearts sit on a line above.
 
@@ -35,4 +37,4 @@ Needs Java 25. `./gradlew build` puts the mod in `build/libs`. It must be instal
 - `./gradlew runGameTestServer` checks the rules for earning hearts.
 - `./gradlew runClientTest` photographs the health bar in every state, into `build/clientTest/screenshots`.
 
-The numbers are at the top of [`Hearts.java`](src/main/java/dev/crazycraft/heartharvest/Hearts.java), the colours at the top of [`HeartBar.java`](src/main/java/dev/crazycraft/heartharvest/HeartBar.java).
+The numbers are at the top of [`Hearts.java`](src/main/java/dev/crazycraft/heartharvest/Hearts.java), the colours at the top of [`ColouredHearts.java`](src/main/java/dev/crazycraft/heartharvest/ColouredHearts.java).
