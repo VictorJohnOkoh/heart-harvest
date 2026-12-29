@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "heart_harvest_tests:share_of_health",
+  "max_ticks": 20,
+  "structure": "minecraft:empty"
+}

@@ -1,0 +1,6 @@
+license="All Rights Reserved"
+[[mods]]
+modId="heart_harvest_tests"
+version="1"
+displayName="Heart Harvest Tests"
+description="Checks the rules for earning hearts and the coloured health bar."

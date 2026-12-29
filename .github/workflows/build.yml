@@ -1,0 +1,47 @@
+name: Build
+
+on:
+  push:
+  public:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Free on a public repo. On a private one it stays off, so that it never uses up private minutes.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build the mod
+        run: ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: heart-harvest
+          path: build/libs/*.jar
+      - name: Check the rules for earning hearts
+        run: ./gradlew runGameTestServer
+      - name: Install software rendering
+        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Photograph the health bar in a real client
+        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientTest
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: health-bar-pictures
+          path: |
+            build/clientTest/screenshots/
+            build/clientTest/crash-reports/
+          if-no-files-found: ignore

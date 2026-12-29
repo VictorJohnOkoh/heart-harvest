@@ -1,0 +1,85 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = mod_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// Tests live in a mod of their own, so nothing of them ends up in the jar that players install.
+sourceSets { gameTest }
+configurations.gameTestCompileClasspath.extendsFrom(configurations.compileClasspath)
+configurations.gameTestRuntimeClasspath.extendsFrom(configurations.runtimeClasspath)
+
+neoForge {
+    enable {
+        version = project.neo_version
+        disableRecompilation = true
+    }
+
+    mods {
+        "${mod_id}" { sourceSet(sourceSets.main) }
+        gameTest { sourceSet(sourceSets.gameTest) }
+    }
+
+    runs {
+        client {
+            client()
+            loadedMods = [mods[project.mod_id]]
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            loadedMods = [mods[project.mod_id]]
+        }
+
+        // Checks the rules for earning hearts, then exits.
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = layout.buildDirectory.dir('gameTestServer')
+            loadedMods = [mods[project.mod_id], mods.gameTest]
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'heart_harvest_tests'
+        }
+
+        // Plays through the health bar in a real client and photographs every state of it, then exits.
+        clientTest {
+            client()
+            gameDirectory = layout.buildDirectory.dir('clientTest')
+            loadedMods = [mods[project.mod_id], mods.gameTest]
+            systemProperty 'heart_harvest.clientTest', 'true'
+            jvmArgument '-Xmx2g'
+        }
+    }
+}
+
+def passed = layout.buildDirectory.file('clientTest/passed.txt')
+tasks.named('runClientTest') {
+    def marker = passed
+    doFirst { marker.get().asFile.delete() }
+    doLast {
+        if (!marker.get().asFile.exists()) throw new GradleException('The client closed before it had checked the whole health bar')
+    }
+}
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def values = [
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties values
+    expand values
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
