@@ -45,3 +45,35 @@ jobs:
             build/clientTest/screenshots/
             build/clientTest/crash-reports/
           if-no-files-found: ignore
+
+  # Puts the health bar in all its states on one sheet, which the readme shows.
+  pictures:
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: health-bar-pictures
+          path: all
+      - name: Make the sheet
+        run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          mkdir sheet cut
+          find all -name '*.png' | while read -r file; do
+            convert "$file" -gravity south -crop 660x180+0+0 +repage "cut/$(basename "$file")"
+          done
+          cd cut
+          montage -label '%t' $(ls -v *.png) -tile 3x -geometry 660x180+6+6 -pointsize 22 ../sheet/health-bar.png
+      - name: Publish it on the pictures branch
+        run: |
+          cd sheet
+          git init -q -b pictures
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add health-bar.png
+          git commit -q -m "Pictures of ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pictures

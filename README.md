@@ -23,6 +23,8 @@ The bar is always one row of ten hearts tall. The number to its left is the row 
 
 Lose hearts and the colour of the row beneath shows through. Lose all ten and the number goes down by one. Healing does the same in reverse.
 
+![The health bar in every state](https://raw.githubusercontent.com/VictorJohnOkoh/heart-harvest/pictures/health-bar.png)
+
 Poison, wither and freezing recolour the row that they are eating into, and golden absorption hearts sit on a line above.
 
 ## Building
