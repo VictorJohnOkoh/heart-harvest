@@ -41,4 +41,4 @@ Needs Java 25. `./gradlew build` puts the mod in `build/libs`.
 
 The numbers are at the top of [`Hearts.java`](src/main/java/dev/crazycraft/heartharvest/Hearts.java), the colours at the top of [`ColouredHearts.java`](src/main/java/dev/crazycraft/heartharvest/ColouredHearts.java).
 
-To release a version, set `mod_version` in `gradle.properties`, describe it in `CHANGELOG.md`, and push a tag such as `v0.1.2`.
+To release a version, set `mod_version` in `gradle.properties`, describe it in `CHANGELOG.md`, and publish a release on GitHub with a tag such as `v0.1.2`. A few minutes later the workflow adds the jar and the notes to it.
